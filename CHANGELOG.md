@@ -1,5 +1,9 @@
 # Release Notes
 
+## [v8.2.0 (2026-10-14)](https://github.com/asciisd/knet/compare/v8.1.0...v8.2.0)
+### Changed
+- Allow `asciisd/cashier-core` ^3.0 alongside ^2.1. Core 3.0 only removes Paytiko support, which this package never used.
+
 ## [v7.1.0 (2026-3-9)](https://github.com/asciisd/knet/compare/v7.0.0...v7.1.0)
 ### Added
 - KFAST faster checkout support via `payWithKfast()` on the `HasKnet` trait

@@ -4,23 +4,24 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "9ce01e5f33588ed399081e4622b7a459",
+    "content-hash": "f2495a626992135c79f77fabce5d314f",
     "packages": [
         {
             "name": "asciisd/cashier-core",
-            "version": "2.1.0",
+            "version": "v3.0.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/asciisd/cashier-core.git",
-                "reference": "2d75b12af51194eef0ef9d6ae6b18db26feb69f1"
+                "reference": "678d64564903605615fcacefe955ff25cfd3eaf1"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/asciisd/cashier-core/zipball/2d75b12af51194eef0ef9d6ae6b18db26feb69f1",
-                "reference": "2d75b12af51194eef0ef9d6ae6b18db26feb69f1",
+                "url": "https://api.github.com/repos/asciisd/cashier-core/zipball/678d64564903605615fcacefe955ff25cfd3eaf1",
+                "reference": "678d64564903605615fcacefe955ff25cfd3eaf1",
                 "shasum": ""
             },
             "require": {
+                "ext-bcmath": "*",
                 "illuminate/contracts": "^11.0|^12.0|^13.0",
                 "illuminate/database": "^11.0|^12.0|^13.0",
                 "illuminate/support": "^11.0|^12.0|^13.0",
@@ -41,7 +42,7 @@
                     ]
                 },
                 "branch-alias": {
-                    "dev-2.x": "2.0.x-dev"
+                    "dev-3.x": "3.0.x-dev"
                 }
             },
             "autoload": {
@@ -70,9 +71,9 @@
             ],
             "support": {
                 "issues": "https://github.com/asciisd/cashier-core/issues",
-                "source": "https://github.com/asciisd/cashier-core/tree/2.1.0"
+                "source": "https://github.com/asciisd/cashier-core/tree/v3.0.0"
             },
-            "time": "2026-08-06T15:45:29+00:00"
+            "time": "2026-10-14T12:11:13+00:00"
         },
         {
             "name": "brick/math",
