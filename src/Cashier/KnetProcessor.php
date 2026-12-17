@@ -98,8 +98,8 @@ class KnetProcessor implements PaymentProcessorInterface, PreparesChargeData, Pr
         $refundAmount = $amount ? $amount / 100 : null;
         $result = $this->paymentService->refundPayment($knetTransaction, $refundAmount);
 
-        $success = ($result['status'] ?? '') === 'success'
-            || ($result['result'] ?? '') === 'SUCCESS';
+        // KNET's manual: any result other than CAPTURED is a failed refund.
+        $success = ($result['result'] ?? null) === 'CAPTURED';
 
         return new RefundResult(
             success: $success,
