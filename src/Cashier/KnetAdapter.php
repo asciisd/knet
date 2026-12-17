@@ -23,6 +23,17 @@ use Asciisd\Knet\KnetTransaction;
 class KnetAdapter implements PaymentAdapterInterface
 {
     /**
+     * Convert decimal KWD to cents.
+     *
+     * The inner round removes floating point errors: 19.99 * 100 is 1998.9999999999998.
+     * A real third decimal is rounded down, so a refund never exceeds the charge.
+     */
+    public static function toMinorUnits(float|string|null $amount): int
+    {
+        return (int) floor(round((float) $amount * 100, 4));
+    }
+
+    /**
      * Transform a KnetTransaction into a PaymentResult.
      */
     public function fromProviderResponse(mixed $response): PaymentResult
@@ -35,7 +46,7 @@ class KnetAdapter implements PaymentAdapterInterface
             success: $knetStatus?->isSuccessful() ?? false,
             transactionId: $response->trackid,
             status: $status,
-            amount: (int) ($response->amt * 100),
+            amount: self::toMinorUnits($response->amt),
             currency: 'KWD',
             message: $response->error_text,
             metadata: $this->buildMetadataFromTransaction($response),
@@ -56,7 +67,7 @@ class KnetAdapter implements PaymentAdapterInterface
             success: $knetStatus?->isSuccessful() ?? false,
             transactionId: $transactionId,
             status: $status,
-            amount: (int) (($payload['amt'] ?? 0) * 100),
+            amount: self::toMinorUnits($payload['amt'] ?? 0),
             currency: 'KWD',
             message: $payload['error_text'] ?? null,
             metadata: [
@@ -91,7 +102,7 @@ class KnetAdapter implements PaymentAdapterInterface
                 'knet_postdate' => $payload['postdate'] ?? null,
             ],
             errorMessage: $payload['error_text'] ?? null,
-            amount: isset($payload['amt']) ? (int) ((float) $payload['amt'] * 100) : null,
+            amount: isset($payload['amt']) ? self::toMinorUnits($payload['amt']) : null,
             currency: 'KWD',
         );
     }

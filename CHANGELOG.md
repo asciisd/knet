@@ -1,5 +1,9 @@
 # Release Notes
 
+## Unreleased
+### Fixed
+- The cashier-core driver no longer loses 0.01 KWD on amounts such as 19.99, which it reported as 1998 minor units instead of 1999. Full refunds through cashier-core 2.x then came up 0.01 KWD short.
+
 ## [v8.2.2 (2026-12-17)](https://github.com/asciisd/knet/compare/v8.2.1...v8.2.2)
 ### Fixed
 - Error callbacks that KNET posts without `trandata` (for example `IPAY0100103`, denied by risk) are no longer answered with a 403. The customer is redirected to the error page. The transaction is not changed, because these callbacks are not signed: use the inquiry service to get the real status.
