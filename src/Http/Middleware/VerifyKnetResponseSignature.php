@@ -23,6 +23,12 @@ class VerifyKnetResponseSignature
             ]);
         }
 
+        $error = $this->responseService->parseErrorCallback($request);
+
+        if ($error && $this->isValidResponse($error)) {
+            return $this->redirectToErrorPage($error);
+        }
+
         $payloadArray = $this->responseService->decryptAndParse($request);
 
         if (! $this->isValidResponse($payloadArray)) {
@@ -33,6 +39,24 @@ class VerifyKnetResponseSignature
         $request->attributes->set('knet_payload', $payloadArray);
 
         return $next($request);
+    }
+
+    /**
+     * KNET expects a plain REDIRECT= body that tells it where to send the customer.
+     *
+     * @param  array<string, string>  $error
+     */
+    private function redirectToErrorPage(array $error): Response
+    {
+        logger()->warning('VerifyKnetResponseSignature | KNET reported a payment error', [
+            'track_id' => $error['trackid'],
+            'error' => $error['Error'],
+            'error_text' => $error['ErrorText'] ?? null,
+        ]);
+
+        unset($error['trackid']);
+
+        return response('REDIRECT='.route('knet.error').'?'.http_build_query($error));
     }
 
     private function isValidResponse(array $payloadArray): bool

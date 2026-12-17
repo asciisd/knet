@@ -1,5 +1,9 @@
 # Release Notes
 
+## Unreleased
+### Fixed
+- Error callbacks that KNET posts without `trandata` (for example `IPAY0100103`, denied by risk) are no longer answered with a 403. The customer is redirected to the error page. The transaction is not changed, because these callbacks are not signed: use the inquiry service to get the real status.
+
 ## [v8.2.1 (2026-12-10)](https://github.com/asciisd/knet/compare/v8.2.0...v8.2.1)
 ### Changed
 - Test against Laravel 13 and PHP 8.5/8.6: dev dependencies allow `orchestra/testbench` ^11, `phpunit/phpunit` ^12 and `phpstan/phpstan` ^2. No runtime change.
