@@ -43,6 +43,34 @@ class KnetResponseService
     }
 
     /**
+     * Reads the plain error KNET posts instead of trandata when it declines a payment.
+     *
+     * This body is not encrypted or signed, so anyone can forge it. Only use it to
+     * tell the customer what happened, never to change the state of a transaction.
+     *
+     * @return array{trackid: string, Error: string, paymentid?: string, ErrorText?: string}|null
+     */
+    public static function parseErrorCallback(Request $request): ?array
+    {
+        $data = $request->all();
+
+        if (! isset($data['Error'])) {
+            parse_str($request->getContent(), $data);
+        }
+
+        if (! empty($data['trandata'])) {
+            return null;
+        }
+
+        $error = array_filter(
+            array_intersect_key($data, array_flip(['paymentid', 'Error', 'ErrorText', 'trackid'])),
+            fn ($value) => is_string($value) && $value !== ''
+        );
+
+        return isset($error['Error'], $error['trackid']) ? $error : null;
+    }
+
+    /**
      * Decrypts and parses Knet response payload with enhanced error handling.
      *
      * @throws AccessDeniedHttpException
