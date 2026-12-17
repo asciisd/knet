@@ -1,6 +1,6 @@
 # Release Notes
 
-## Unreleased
+## [v8.2.2 (2026-12-17)](https://github.com/asciisd/knet/compare/v8.2.1...v8.2.2)
 ### Fixed
 - Error callbacks that KNET posts without `trandata` (for example `IPAY0100103`, denied by risk) are no longer answered with a 403. The customer is redirected to the error page. The transaction is not changed, because these callbacks are not signed: use the inquiry service to get the real status.
 - The `payment_error` validation message now contains the reason KNET gave in `ErrorText`, instead of always "Payment processing failed".
