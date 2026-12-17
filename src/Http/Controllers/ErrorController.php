@@ -34,7 +34,7 @@ class ErrorController extends Controller
         return redirect(config('knet.redirect_url'))
             ->with('knet_error', $errorData)
             ->withErrors([
-                'payment_error' => $request->error_text ?? 'Payment processing failed',
+                'payment_error' => $errorData['error_text'] ?? 'Payment processing failed',
             ]);
     }
 }

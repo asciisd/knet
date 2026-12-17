@@ -105,14 +105,14 @@ class KnetResponseService
      */
     public function parseErrorCallback(Request $request): ?array
     {
+        if ($this->extractTrandata($request)) {
+            return null;
+        }
+
         $data = $request->all();
 
         if (! isset($data['Error'])) {
             parse_str($request->getContent(), $data);
-        }
-
-        if (! empty($data['trandata'])) {
-            return null;
         }
 
         $error = array_filter(

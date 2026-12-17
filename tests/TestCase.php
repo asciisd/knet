@@ -42,6 +42,9 @@ abstract class TestCase extends Orchestra
 
     protected function getEnvironmentSetUp($app)
     {
+        // The web middleware group encrypts cookies
+        $app['config']->set('app.key', 'base64:'.base64_encode(str_repeat('k', 32)));
+
         // Setup default database to use sqlite :memory:
         $app['config']->set('database.default', 'testbench');
         $app['config']->set('database.connections.testbench', [
