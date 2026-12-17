@@ -52,14 +52,14 @@ class KnetResponseService
      */
     public static function parseErrorCallback(Request $request): ?array
     {
+        if (self::extractTrandata($request)) {
+            return null;
+        }
+
         $data = $request->all();
 
         if (! isset($data['Error'])) {
             parse_str($request->getContent(), $data);
-        }
-
-        if (! empty($data['trandata'])) {
-            return null;
         }
 
         $error = array_filter(
@@ -71,12 +71,9 @@ class KnetResponseService
     }
 
     /**
-     * Decrypts and parses Knet response payload with enhanced error handling.
-     *
-     * @throws AccessDeniedHttpException
-     * @throws InvalidHexDataException
+     * Find the encrypted data in the request parameters or the raw body.
      */
-    public static function decryptAndParse(Request $request): array
+    private static function extractTrandata(Request $request): mixed
     {
         // Extract only the trandata field from the request
         $trandata = $request->input('trandata') ?? $request->get('trandata');
@@ -98,6 +95,19 @@ class KnetResponseService
                 $trandata = trim($rawContent);
             }
         }
+
+        return $trandata;
+    }
+
+    /**
+     * Decrypts and parses Knet response payload with enhanced error handling.
+     *
+     * @throws AccessDeniedHttpException
+     * @throws InvalidHexDataException
+     */
+    public static function decryptAndParse(Request $request): array
+    {
+        $trandata = self::extractTrandata($request);
 
         // Enhanced validation for transaction data
         if (empty($trandata) || $trandata === null) {

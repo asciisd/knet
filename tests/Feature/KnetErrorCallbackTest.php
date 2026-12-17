@@ -4,6 +4,7 @@ namespace Asciisd\Knet\Tests\Feature;
 
 use Asciisd\Knet\Events\KnetResponseReceived;
 use Asciisd\Knet\KnetTransaction;
+use Asciisd\Knet\KPayClient;
 use Asciisd\Knet\Tests\TestCase;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Testing\TestResponse;
@@ -81,6 +82,29 @@ class KnetErrorCallbackTest extends TestCase
         $this->postRaw('Error[]=IPAY0100103&trackid[]=track-denied')->assertForbidden();
     }
 
+    public function test_encrypted_data_takes_precedence_over_an_error_in_the_query_string(): void
+    {
+        config()->set('knet.resource_key', '0123456789abcdef');
+
+        $payload = http_build_query([
+            'paymentid' => '102635125000195463',
+            'result' => 'CAPTURED',
+            'trackid' => 'track-denied',
+            'amt' => '900.000',
+        ]);
+        $trandata = KPayClient::encryptAES($payload, config('knet.resource_key'));
+        $query = ['Error' => 'IPAY0100103', 'trackid' => 'track-denied'];
+
+        foreach (['trandata='.$trandata, $trandata] as $body) {
+            KnetTransaction::where('trackid', 'track-denied')->update(['result' => 'INITIATED']);
+
+            $response = $this->postRaw($body, $query);
+
+            $this->assertSame('REDIRECT='.route('knet.handle'), $response->getContent());
+            $this->assertSame('CAPTURED', KnetTransaction::where('trackid', 'track-denied')->sole()->result);
+        }
+    }
+
     private function errorBody(): string
     {
         return 'paymentid=102635125000195463&Error=IPAY0100103&ErrorText='.self::ERROR_TEXT
@@ -90,8 +114,8 @@ class KnetErrorCallbackTest extends TestCase
     /**
      * Send the body the way KNET does: form encoded content labelled text/html.
      */
-    private function postRaw(string $body): TestResponse
+    private function postRaw(string $body, array $query = []): TestResponse
     {
-        return $this->call('POST', route('knet.response.store'), server: ['CONTENT_TYPE' => 'text/html'], content: $body);
+        return $this->call('POST', route('knet.response.store', $query), server: ['CONTENT_TYPE' => 'text/html'], content: $body);
     }
 }
