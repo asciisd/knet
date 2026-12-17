@@ -3,6 +3,7 @@
 namespace Asciisd\Knet\Tests\Feature;
 
 use Asciisd\Knet\Tests\TestCase;
+use Illuminate\Support\Facades\Route;
 
 class ErrorControllerTest extends TestCase
 {
@@ -92,5 +93,31 @@ class ErrorControllerTest extends TestCase
 
         $response->assertRedirect(config('knet.redirect_url'));
         $response->assertSessionHas('knet_error');
+    }
+
+    public function test_error_bag_contains_the_reason_knet_gave()
+    {
+        $response = $this->get(route('knet.error.get', [
+            'Error' => 'IPAY0100103',
+            'ErrorText' => 'Transaction denied due to Risk',
+        ]));
+
+        $response->assertSessionHasErrors(['payment_error' => 'Transaction denied due to Risk']);
+    }
+
+    public function test_error_details_survive_the_redirect_to_the_application()
+    {
+        Route::middleware('web')->get('/dashboard', fn () => session('knet_error.error_text', 'lost'));
+
+        $this->get(route('knet.error.get', ['ErrorText' => 'Denied']))->assertRedirect('/dashboard');
+
+        // Drop the in-memory session, so the next request only sees what was really saved.
+        $sessionId = session()->getId();
+        session()->flush();
+
+        $this->withCookie(config('session.cookie'), $sessionId)
+            ->get('/dashboard')
+            ->assertOk()
+            ->assertSee('Denied');
     }
 }

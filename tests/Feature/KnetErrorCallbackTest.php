@@ -81,6 +81,21 @@ class KnetErrorCallbackTest extends TestCase
         $this->postRaw('Error[]=IPAY0100103&trackid[]=track-denied')->assertForbidden();
     }
 
+    public function test_encrypted_data_takes_precedence_over_an_error_in_the_query_string(): void
+    {
+        $body = 'trandata='.$this->encryptPayload([
+            'paymentid' => '102635125000195463',
+            'result' => 'CAPTURED',
+            'trackid' => 'track-denied',
+            'amt' => '900.000',
+        ]);
+
+        $response = $this->postRaw($body, ['Error' => 'IPAY0100103', 'trackid' => 'track-denied']);
+
+        $this->assertSame('REDIRECT='.route('knet.handle'), $response->getContent());
+        $this->assertSame('CAPTURED', KnetTransaction::where('trackid', 'track-denied')->sole()->result);
+    }
+
     private function errorBody(): string
     {
         return 'paymentid=102635125000195463&Error=IPAY0100103&ErrorText='.self::ERROR_TEXT
@@ -90,8 +105,8 @@ class KnetErrorCallbackTest extends TestCase
     /**
      * Send the body the way KNET does: form encoded content labelled text/html.
      */
-    private function postRaw(string $body): TestResponse
+    private function postRaw(string $body, array $query = []): TestResponse
     {
-        return $this->call('POST', route('knet.response.store'), server: ['CONTENT_TYPE' => 'text/html'], content: $body);
+        return $this->call('POST', route('knet.response.store', $query), server: ['CONTENT_TYPE' => 'text/html'], content: $body);
     }
 }
