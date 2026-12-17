@@ -1,7 +1,8 @@
 # Release Notes
 
-## Unreleased
+## [v8.2.3 (2026-12-17)](https://github.com/asciisd/knet/compare/v8.2.2...v8.2.3)
 ### Fixed
+- Refunds through cashier-core that KNET approves (`CAPTURED`) are now recorded as succeeded and fire `RefundSucceeded`. They were recorded as failed and fired `RefundFailed`. Any other result is a failure, as KNET's manual requires. Existing rows are not corrected.
 - The cashier-core driver no longer loses 0.01 KWD on amounts such as 19.99, which it reported as 1998 minor units instead of 1999. Full refunds through cashier-core 2.x then came up 0.01 KWD short.
 
 ## [v8.2.2 (2026-12-17)](https://github.com/asciisd/knet/compare/v8.2.1...v8.2.2)
