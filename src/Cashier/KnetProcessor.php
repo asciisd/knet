@@ -106,7 +106,7 @@ class KnetProcessor implements PaymentProcessorInterface, PreparesChargeData, Pr
             refundId: $result['refund_id'] ?? $transactionId,
             originalTransactionId: $transactionId,
             status: $success ? RefundStatus::Succeeded : RefundStatus::Failed,
-            amount: $amount ?? (int) ($knetTransaction->amt * 100),
+            amount: $amount ?? KnetAdapter::toMinorUnits($knetTransaction->amt),
             currency: 'KWD',
             message: $result['message'] ?? null,
             metadata: $result,
